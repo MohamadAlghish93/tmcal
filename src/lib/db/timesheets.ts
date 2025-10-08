@@ -1,0 +1,102 @@
+import clientPromise from '../mongodb';
+import { Timesheet } from './models';
+import { ObjectId } from 'mongodb';
+
+export async function createOrUpdateTimesheet(
+  userId: string,
+  date: string,
+  entries: any[]
+) {
+  const client = await clientPromise;
+  const db = client.db('timesheet_db');
+  
+  const totalHours = entries.reduce((sum, entry) => {
+    return sum + entry.hours.reduce((s: number, h: number) => s + h, 0);
+  }, 0);
+  
+  const timesheet: Omit<Timesheet, '_id'> = {
+    userId: new ObjectId(userId),
+    date,
+    entries,
+    totalHours,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  };
+  
+  const result = await db.collection('timesheets').updateOne(
+    { userId: new ObjectId(userId), date },
+    { 
+      $set: { 
+        entries, 
+        totalHours, 
+        updatedAt: new Date() 
+      },
+      $setOnInsert: { 
+        userId: new ObjectId(userId), 
+        date, 
+        createdAt: new Date() 
+      }
+    },
+    { upsert: true }
+  );
+  
+  return result;
+}
+
+export async function getTimesheetsByDateRange(
+  startDate: string,
+  endDate: string,
+  userId?: string
+) {
+  const client = await clientPromise;
+  const db = client.db('timesheet_db');
+  
+  const query: any = {
+    date: { $gte: startDate, $lte: endDate }
+  };
+  
+  if (userId) {
+    query.userId = new ObjectId(userId);
+  }
+  
+  const timesheets = await db.collection('timesheets')
+    .find(query)
+    .toArray();
+  
+  return timesheets as Timesheet[];
+}
+
+export async function getTimesheetByUserAndDate(userId: string, date: string) {
+  const client = await clientPromise;
+  const db = client.db('timesheet_db');
+  
+  const timesheet = await db.collection('timesheets').findOne({
+    userId: new ObjectId(userId),
+    date
+  });
+  
+  return timesheet as Timesheet | null;
+}
+
+export async function getTimesheetsByMonth(year: number, month: number, userId?: string) {
+  const client = await clientPromise;
+  const db = client.db('timesheet_db');
+  
+  const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
+  const endDate = `${year}-${String(month).padStart(2, '0')}-31`;
+  
+  return getTimesheetsByDateRange(startDate, endDate, userId);
+}
+
+export async function deleteTimesheet(userId: string, date: string) {
+  const client = await clientPromise;
+  const db = client.db('timesheet_db');
+  
+  const result = await db.collection('timesheets').deleteOne({
+    userId: new ObjectId(userId),
+    date
+  });
+  
+  return result;
+}
+
