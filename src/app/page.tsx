@@ -34,8 +34,8 @@ export default function HomePage() {
   const handleCellClick = (userId, date) => {
     if (currentUser?.role !== 'admin' && userId !== currentUser?.id) return;
 
-    let userDbId = currentUser?._id;
-    setSelectedCell({ userId: userDbId, date });
+    // let userDbId = currentUser?._id;
+    setSelectedCell({ userId, date });
     setShowTimesheetModal(true);
   };
   //
@@ -87,13 +87,13 @@ export default function HomePage() {
         />
       )}
 
-      {showReportModal && (
-        <ReportModal
-          timesheets={timesheets}
-          users={users}
-          onClose={() => setShowReportModal(false)}
-        />
-      )}
+      {/* {showReportModal && ( */}
+      {/*   <ReportModal */}
+      {/*     timesheets={timesheets} */}
+      {/*     users={users} */}
+      {/*     onClose={() => setShowReportModal(false)} */}
+      {/*   /> */}
+      {/* )} */}
 
       {showReportModal && (
         <ReportModal

@@ -21,44 +21,52 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
     endDate: ''
   });
 
+
   const generateReport = () => {
     const report: any = {};
-    
+
     Object.keys(timesheets).forEach(key => {
-      const [userId, date] = key.split('-');
-      const user = users.find(u => u.id === parseInt(userId));
+
+      const parts = key.split('-');
+      const userId = parts[0];
+      const date = parts.slice(1).join('-');
+
+
+      //      const [userId, date] = key.split('-');
+      const user = users.find(u => u._id === (userId));
       const entries = timesheets[key];
-      
+
+
       // Apply filters
-      if (reportFilters.selectedUser !== 'all' && parseInt(userId) !== parseInt(reportFilters.selectedUser)) {
+      if (reportFilters.selectedUser !== 'all' && (userId) !== (reportFilters.selectedUser)) {
         return;
       }
-      
+
       if (reportFilters.startDate && date < reportFilters.startDate) return;
       if (reportFilters.endDate && date > reportFilters.endDate) return;
-      
+
       entries.forEach((entry: any) => {
         // Apply project filter
-        if (reportFilters.selectedProject !== 'all' && 
-            entry.projectName !== reportFilters.selectedProject) {
+        if (reportFilters.selectedProject !== 'all' &&
+          entry.projectName !== reportFilters.selectedProject) {
           return;
         }
-        
+
         const projectKey = entry.projectName;
         if (!report[projectKey]) {
           report[projectKey] = { total: 0, subtypes: {}, users: {}, dates: {} };
         }
-        
+
         entry.subtypes.forEach((subtype: string, idx: number) => {
           const hours = entry.hours[idx];
           report[projectKey].total += hours;
           report[projectKey].subtypes[subtype] = (report[projectKey].subtypes[subtype] || 0) + hours;
-          
+
           if (!report[projectKey].users[user.name]) {
             report[projectKey].users[user.name] = 0;
           }
           report[projectKey].users[user.name] += hours;
-          
+
           if (!report[projectKey].dates[date]) {
             report[projectKey].dates[date] = 0;
           }
@@ -66,19 +74,19 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
         });
       });
     });
-    
+
     return report;
   };
 
   const getChartData = () => {
     const report = generateReport();
-    
+
     // Bar Chart Data - Hours by Project
     const barChartData = Object.entries(report).map(([project, data]: [string, any]) => ({
       name: project,
       hours: data.total
     }));
-    
+
     // Pie Chart Data - Hours by Task Type (all projects combined)
     const pieData: any = {};
     Object.values(report).forEach((data: any) => {
@@ -90,7 +98,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
       name,
       value
     }));
-    
+
     // Line Chart Data - Hours over time
     const lineData: any = {};
     Object.values(report).forEach((data: any) => {
@@ -104,17 +112,17 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
     const lineChartData = Object.keys(lineData)
       .sort()
       .map(date => lineData[date]);
-    
+
     return { barChartData, pieChartData, lineChartData };
   };
 
   const exportToExcel = () => {
     const report = generateReport();
     let csvContent = "data:text/csv;charset=utf-8,";
-    
+
     // Header
     csvContent += "Project,Task Type,Hours,User,Total Hours by Project\n";
-    
+
     // Data rows
     Object.entries(report).forEach(([projectName, data]: [string, any]) => {
       Object.entries(data.subtypes).forEach(([subtype, hours]: [string, any]) => {
@@ -123,7 +131,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
         });
       });
     });
-    
+
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -171,7 +179,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
               >
                 <option value="all">All Users</option>
                 {users.filter(u => u.role === 'user').map(u => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
+                  <option key={u.id} value={u._id}>{u.name}</option>
                 ))}
               </select>
             </div>
@@ -208,7 +216,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
             </div>
           </div>
         </div>
-        
+
         <div className="p-6 space-y-6">
           {/* Chart 1: Bar Chart - Hours by Project */}
           <div className="border rounded-lg p-6 bg-white">
@@ -273,7 +281,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
                   {projectName}
                   <span className="text-blue-600">{data.total}h total</span>
                 </h4>
-                
+
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <h5 className="font-medium text-gray-700 mb-2">By Task Type</h5>
@@ -286,7 +294,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
                       ))}
                     </div>
                   </div>
-                  
+
                   <div>
                     <h5 className="font-medium text-gray-700 mb-2">By User</h5>
                     <div className="space-y-1">
@@ -301,7 +309,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
                 </div>
               </div>
             ))}
-            
+
             {Object.keys(report).length === 0 && (
               <div className="text-center text-gray-500 py-8">
                 No timesheet data available for selected filters
