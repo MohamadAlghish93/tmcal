@@ -12,15 +12,15 @@ export async function createProject(projectData: Omit<Project, '_id' | 'createdA
     createdAt: new Date()
   };
   
-  const result = await db.collection('projects').insertOne(project);
+  const result = await db.collection('Projects').insertOne(project);
   return result;
 }
 
 export async function getAllProjects() {
+
   const client = await clientPromise;
   const db = client.db('timesheet_db');
-  
-  const projects = await db.collection('projects')
+  const projects = await db.collection('Projects')
     .find({ isActive: true })
     .toArray();
   
@@ -31,7 +31,7 @@ export async function getProjectById(id: string) {
   const client = await clientPromise;
   const db = client.db('timesheet_db');
   
-  const project = await db.collection('projects').findOne({ 
+  const project = await db.collection('Projects').findOne({ 
     _id: new ObjectId(id),
     isActive: true 
   });
@@ -43,7 +43,7 @@ export async function updateProject(id: string, updates: Partial<Project>) {
   const client = await clientPromise;
   const db = client.db('timesheet_db');
   
-  const result = await db.collection('projects').updateOne(
+  const result = await db.collection('Projects').updateOne(
     { _id: new ObjectId(id) },
     { $set: updates }
   );
@@ -55,7 +55,7 @@ export async function deleteProject(id: string) {
   const client = await clientPromise;
   const db = client.db('timesheet_db');
   
-  const result = await db.collection('projects').updateOne(
+  const result = await db.collection('Projects').updateOne(
     { _id: new ObjectId(id) },
     { $set: { isActive: false } }
   );

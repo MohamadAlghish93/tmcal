@@ -14,10 +14,10 @@ export default function ProjectModal({ projects, onClose, onAddProject }: Projec
 
   const handleAdd = () => {
     if (newProject.name && newProject.subtypes) {
-      onAddProject({
-        name: newProject.name,
-        subtypes: newProject.subtypes.split(',').map(s => s.trim())
-      });
+      onAddProject(
+         newProject.name,
+         newProject.subtypes.split(',').map(s => s.trim())
+      );
       setNewProject({ name: '', subtypes: '' });
     }
   };
@@ -64,7 +64,7 @@ export default function ProjectModal({ projects, onClose, onAddProject }: Projec
             <h3 className="font-semibold mb-3">Existing Projects</h3>
             <div className="space-y-2">
               {projects.map(project => (
-                <div key={project.id} className="border rounded-lg p-3">
+                <div key={project._id} className="border rounded-lg p-3">
                   <div className="font-medium text-gray-800">{project.name}</div>
                   <div className="text-sm text-gray-600 mt-1">
                     Subtypes: {project.subtypes.join(', ')}

@@ -25,13 +25,15 @@ export default function HomePage() {
     navigateWeek,
     saveTimesheet,
     addProject
-  } = useTimesheet();
+  } = useTimesheet(currentUser);
 
   useEffect(() => {
+    // debugger;
     setCurrentUser(MOCK_USERS[3]); // Simulate login
   }, []);
   //
   const handleCellClick = (userId, date) => {
+    debugger;
     if (currentUser?.role !== 'admin' && userId !== currentUser?.id) return;
     setSelectedCell({ userId, date });
     setShowTimesheetModal(true);
@@ -62,6 +64,19 @@ export default function HomePage() {
         />
       </div>
 
+      {showProjectModal && (
+        
+        <ProjectModal
+
+          projects={projects}
+          onClose={() => setShowProjectModal(false)}
+          onAddProject={addProject}
+
+        />
+
+      )
+      }
+
       {showTimesheetModal && selectedCell && (
         <TimesheetModal
           selectedCell={selectedCell}
@@ -80,12 +95,13 @@ export default function HomePage() {
         />
       )}
 
-      {showProjectModal && (
-        <ProjectModal
-          projects={projects}
-          onClose={() => setShowProjectModal(false)}
-          onAddProject={addProject}
-        />
+      {showReportModal && (
+  <ReportModal
+    timesheets={timesheets}
+    users={users}
+    projects={projects}  // <-- Add this prop
+    onClose={() => setShowReportModal(false)}
+  />
       )}
     </div>
   );

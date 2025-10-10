@@ -2,7 +2,7 @@ export const MOCK_USERS = [
   { id: 1, name: 'John Doe', email: 'john@company.com', role: 'user' },
   { id: 2, name: 'Jane Smith', email: 'jane@company.com', role: 'user' },
   { id: 3, name: 'Mike Johnson', email: 'mike@company.com', role: 'user' },
-  { id: 4, name: 'Admin User', email: 'admin@company.com', role: 'admin' }
+  { id: 4, name: 'Admin User1', email: 'admin@company.com', role: 'admin' }
 ];
 
 export const MOCK_PROJECTS = [
