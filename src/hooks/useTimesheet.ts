@@ -18,7 +18,7 @@ export function useTimesheet(currentUser: any) {
   async function loadData() {
     try {
       setLoading(true);
-      
+
       const [fetchedUsers, fetchedProjects, fetchedTimesheets] = await Promise.all([
         api.fetchUsers(),
         api.fetchProjects(),
@@ -27,17 +27,17 @@ export function useTimesheet(currentUser: any) {
           formatDate(new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000))
         )
       ]);
-      
+
       setUsers(fetchedUsers);
       setProjects(fetchedProjects);
-      
+
       const timesheetMap: any = {};
       fetchedTimesheets.forEach((ts: any) => {
         const key = `${ts.userId}-${ts.date}`;
         timesheetMap[key] = ts.entries;
       });
       setTimesheets(timesheetMap);
-      
+
     } catch (error) {
       console.error('Failed to load data:', error);
     } finally {
@@ -51,11 +51,11 @@ export function useTimesheet(currentUser: any) {
     setCurrentWeekStart(newDate);
   };
 
-  const saveTimesheet = async (userId: string, date: string, entries: any[]) => {
+  const saveTimesheet = async (key: string, entries: any[]) => {
     try {
-      await api.saveTimesheet(userId, date, entries);
-      
-      const key = `${userId}-${date}`;
+      await api.saveTimesheet(key, entries);
+
+      // const key = `${userId}-${date}`;
       setTimesheets((prev: any) => ({ ...prev, [key]: entries }));
     } catch (error) {
       console.error('Failed to save timesheet:', error);

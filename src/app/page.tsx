@@ -28,14 +28,14 @@ export default function HomePage() {
   } = useTimesheet(currentUser);
 
   useEffect(() => {
-    // debugger;
     setCurrentUser(MOCK_USERS[3]); // Simulate login
   }, []);
   //
   const handleCellClick = (userId, date) => {
-    debugger;
     if (currentUser?.role !== 'admin' && userId !== currentUser?.id) return;
-    setSelectedCell({ userId, date });
+
+    let userDbId = currentUser?._id;
+    setSelectedCell({ userId: userDbId, date });
     setShowTimesheetModal(true);
   };
   //
@@ -43,14 +43,14 @@ export default function HomePage() {
   //
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header 
+      <Header
         currentUser={currentUser}
         onShowReports={() => setShowReportModal(true)}
         onShowProjects={() => setShowProjectModal(true)}
       />
 
       <div className="max-w-7xl mx-auto p-6">
-        <WeekNavigation 
+        <WeekNavigation
           currentWeekStart={currentWeekStart}
           onNavigate={navigateWeek}
         />
@@ -65,7 +65,7 @@ export default function HomePage() {
       </div>
 
       {showProjectModal && (
-        
+
         <ProjectModal
 
           projects={projects}
@@ -96,12 +96,12 @@ export default function HomePage() {
       )}
 
       {showReportModal && (
-  <ReportModal
-    timesheets={timesheets}
-    users={users}
-    projects={projects}  // <-- Add this prop
-    onClose={() => setShowReportModal(false)}
-  />
+        <ReportModal
+          timesheets={timesheets}
+          users={users}
+          projects={projects}  // <-- Add this prop
+          onClose={() => setShowReportModal(false)}
+        />
       )}
     </div>
   );

@@ -10,12 +10,12 @@ interface ProjectEntryProps {
   onRemove: (index: number) => void;
 }
 
-export default function ProjectEntry({ 
-  entry, 
-  index, 
-  projects, 
-  onUpdate, 
-  onRemove 
+export default function ProjectEntry({
+  entry,
+  index,
+  projects,
+  onUpdate,
+  onRemove
 }: ProjectEntryProps) {
   return (
     <div className="border rounded-lg p-4 bg-gray-50">

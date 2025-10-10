@@ -13,12 +13,12 @@ interface TimesheetModalProps {
   onSave: (key: string, entries: any[]) => void;
 }
 
-export default function TimesheetModal({ 
-  selectedCell, 
-  projects, 
-  timesheets, 
-  onClose, 
-  onSave 
+export default function TimesheetModal({
+  selectedCell,
+  projects,
+  timesheets,
+  onClose,
+  onSave
 }: TimesheetModalProps) {
   const key = `${selectedCell.userId}-${formatDate(selectedCell.date)}`;
   const [currentEntries, setCurrentEntries] = useState(timesheets[key] || []);
@@ -54,7 +54,7 @@ export default function TimesheetModal({
   };
 
   const handleSave = () => {
-    const filtered = currentEntries.filter((entry: any) => 
+    const filtered = currentEntries.filter((entry: any) =>
       entry.hours.some((h: number) => h > 0)
     );
     onSave(key, filtered);
@@ -72,7 +72,7 @@ export default function TimesheetModal({
             <X className="w-6 h-6" />
           </button>
         </div>
-        
+
         <div className="p-6 space-y-4">
           {currentEntries.map((entry: any, index: number) => (
             <ProjectEntry
