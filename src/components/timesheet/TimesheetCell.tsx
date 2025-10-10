@@ -24,7 +24,7 @@ export default function TimesheetCell({
     return sum + entry.hours.reduce((s: number, h: number) => s + h, 0);
   }, 0);
 
-  const isCurrentUser = user.id === currentUser?.id;
+  const isCurrentUser = user._id === currentUser?._id;
   const isEditable = currentUser?.role === 'admin' || isCurrentUser;
 
   return (

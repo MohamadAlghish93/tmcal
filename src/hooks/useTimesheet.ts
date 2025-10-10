@@ -65,7 +65,7 @@ export function useTimesheet(currentUser: any) {
 
   const addProject = async (name: string, subtypes: string[]) => {
     try {
-      await api.createProject(name, subtypes, currentUser.id);
+      await api.createProject(name, subtypes, currentUser._id);
       await loadData();
     } catch (error) {
       console.error('Failed to create project:', error);

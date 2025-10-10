@@ -1,6 +1,7 @@
 'use client';
 
 import { Clock, FileText, Settings, LogOut } from 'lucide-react';
+import { signOut } from 'next-auth/react';
 
 interface HeaderProps {
   currentUser: { name: string; role: string };
@@ -9,6 +10,10 @@ interface HeaderProps {
 }
 
 export default function Header({ currentUser, onShowReports, onShowProjects }: HeaderProps) {
+  const handleLogout = () => {
+    signOut({ callbackUrl: '/login' });
+  };
+
   return (
     <div className="bg-blue-600 text-white p-4 shadow-lg">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
@@ -38,7 +43,10 @@ export default function Header({ currentUser, onShowReports, onShowProjects }: H
               </button>
             </>
           )}
-          <button className="flex items-center gap-2 bg-blue-700 hover:bg-blue-800 px-4 py-2 rounded-lg transition">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 bg-blue-700 hover:bg-blue-800 px-4 py-2 rounded-lg transition"
+          >
             <LogOut className="w-4 h-4" />
             Logout
           </button>

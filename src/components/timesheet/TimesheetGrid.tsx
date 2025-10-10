@@ -11,12 +11,12 @@ interface TimesheetGridProps {
   onCellClick: (userId: number, date: Date) => void;
 }
 
-export default function TimesheetGrid({ 
-  users, 
-  currentWeekStart, 
-  timesheets, 
-  currentUser, 
-  onCellClick 
+export default function TimesheetGrid({
+  users,
+  currentWeekStart,
+  timesheets,
+  currentUser,
+  onCellClick
 }: TimesheetGridProps) {
   const weekDays = getWeekDays(currentWeekStart);
 
@@ -39,7 +39,7 @@ export default function TimesheetGrid({
           </thead>
           <tbody>
             {users.filter(u => u.role === 'user').map(user => (
-              <tr key={user.id} className="border-t hover:bg-gray-50">
+              <tr key={user._id} className="border-t hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium border-r">
                   <div>{user.name}</div>
                   <div className="text-sm text-gray-500">{user.email}</div>
