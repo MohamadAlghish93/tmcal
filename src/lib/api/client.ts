@@ -78,6 +78,22 @@ export async function fetchTimesheets(startDate: string, endDate: string, userId
   return data.timesheets;
 }
 
+export async function fetchReviewTimesheets(supervisorId: string) {
+
+  const params = new URLSearchParams({ supervisorId });
+
+  const response = await fetch(`${API_BASE}/timesheets/review?${params}`);
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch review timesheets');
+  }
+
+  const data = await response.json();
+  return data.timesheets;
+
+
+}
+
 export async function saveTimesheet(key: string, entries: any[]) {
   const response = await fetch(`${API_BASE}/timesheets`, {
     method: 'POST',
@@ -90,6 +106,39 @@ export async function saveTimesheet(key: string, entries: any[]) {
   }
 
   return response.json();
+}
+
+export async function submitTimesheetForReview(userId: string, date: string) {
+
+  const response = await fetch(`${API_BASE}/timesheets/submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, date })
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to save submit review');
+  }
+
+  return response.json();
+}
+
+export async function saveReview(timesheetId: string, supervisorId: string, status: string, comment: string
+) {
+
+  const response = await fetch(`${API_BASE}/timesheets/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ timesheetId, supervisorId, status, comment })
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to save review');
+  }
+
+  return response.json();
+
+
 }
 
 export async function fetchReport(year: number, month: number, userId?: string) {

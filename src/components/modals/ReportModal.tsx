@@ -34,7 +34,9 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
 
       //      const [userId, date] = key.split('-');
       const user = users.find(u => u._id === (userId));
-      const entries = timesheets[key];
+      let tmsh = timesheets[key];
+      const entries = tmsh.entries || [];
+
 
 
       // Apply filters
@@ -192,7 +194,7 @@ export default function ReportModal({ timesheets, users, projects, onClose }: Re
               >
                 <option value="all">All Projects</option>
                 {projects.map(p => (
-                  <option key={p.id} value={p.name}>{p.name}</option>
+                  <option key={p._id} value={p.name}>{p.name}</option>
                 ))}
               </select>
             </div>

@@ -12,7 +12,7 @@ import ProjectModal from '@/components/modals/ProjectModal';
 import { useTimesheet } from '@/hooks/useTimesheet';
 import { MOCK_USERS } from '@/lib/mockData';
 import { Calendar, ChevronLeft, ChevronRight, Plus, Save, X, FileText, Settings, LogOut, Clock } from 'lucide-react';
-
+import ReviewModal from "@/components/modals/ReviewModal";
 
 export default function HomePage() {
   const { data: session, status } = useSession();
@@ -21,6 +21,7 @@ export default function HomePage() {
   const [showTimesheetModal, setShowTimesheetModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showProjectModal, setShowProjectModal] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
   const [selectedCell, setSelectedCell] = useState(null);
 
 
@@ -48,7 +49,9 @@ export default function HomePage() {
     currentWeekStart,
     navigateWeek,
     saveTimesheet,
-    addProject
+    addProject,
+    saveReview,
+    submitTimesheetForReview
   } = useTimesheet(currentUser);
 
   if (status === 'loading') {
@@ -68,7 +71,6 @@ export default function HomePage() {
 
   //
   const handleCellClick = (userId, date) => {
-    debugger
     if (currentUser?.role !== 'admin' && userId !== currentUser?._id) return;
 
     // let userDbId = currentUser?._id;
@@ -84,6 +86,7 @@ export default function HomePage() {
         currentUser={currentUser}
         onShowReports={() => setShowReportModal(true)}
         onShowProjects={() => setShowProjectModal(true)}
+        onShowReview={() => setShowReviewModal(true)}
       />
 
       <div className="max-w-7xl mx-auto p-6">
@@ -107,9 +110,12 @@ export default function HomePage() {
           projects={projects}
           timesheets={timesheets}
           onClose={() => setShowTimesheetModal(false)}
-          onSave={(userId, date, entries) => {
-            saveTimesheet(userId, date, entries);
+          onSave={(userId, entries) => {
+            saveTimesheet(userId, entries);
             setShowTimesheetModal(false);
+          }}
+          onSubmit={(userId, date) => {
+            submitTimesheetForReview(userId, date)
           }}
         />
       )}
@@ -132,6 +138,21 @@ export default function HomePage() {
             setShowProjectModal(false);
           }}
         />
+      )}
+
+      {showReviewModal && (
+        <ReviewModal
+          currentUser={currentUser}
+          timesheets={timesheets}
+          users={users}
+          onReview={(timesheetId, status, comment) => {
+
+            saveReview(timesheetId, currentUser._id, status, comment);
+            setShowReviewModal(false);
+          }}
+          onClose={() => setShowReviewModal(false)}
+        >
+        </ReviewModal>
       )}
     </div>
   );

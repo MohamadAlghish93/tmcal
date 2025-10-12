@@ -8,6 +8,7 @@ interface ProjectEntryProps {
   projects: any[];
   onUpdate: (index: number, field: string, value: any) => void;
   onRemove: (index: number) => void;
+  disabled?: boolean;
 }
 
 export default function ProjectEntry({
@@ -15,7 +16,8 @@ export default function ProjectEntry({
   index,
   projects,
   onUpdate,
-  onRemove
+  onRemove,
+  disabled = false
 }: ProjectEntryProps) {
   return (
     <div className="border rounded-lg p-4 bg-gray-50">
@@ -23,18 +25,21 @@ export default function ProjectEntry({
         <select
           value={entry.projectId}
           onChange={(e) => onUpdate(index, 'projectId', e.target.value)}
-          className="px-3 py-2 border rounded-lg font-medium"
+          className="px-3 py-2 border rounded-lg font-medium disabled:bg-gray-200 disabled:cursor-not-allowed"
+          disabled={disabled}
         >
           {projects.map(p => (
-            <option key={p.id} value={p.id}>{p.name}</option>
+            <option key={p._id} value={p._id}>{p.name}</option>
           ))}
         </select>
-        <button
-          onClick={() => onRemove(index)}
-          className="text-red-600 hover:text-red-800"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {!disabled && (
+          <button
+            onClick={() => onRemove(index)}
+            className="text-red-600 hover:text-red-800"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-3">
         {entry.subtypes.map((subtype: string, subIdx: number) => (
@@ -53,8 +58,9 @@ export default function ProjectEntry({
                 newHours[subIdx] = parseFloat(e.target.value) || 0;
                 onUpdate(index, 'hours', newHours);
               }}
-              className="w-full px-3 py-2 border rounded-lg"
+              className="w-full px-3 py-2 border rounded-lg disabled:bg-gray-200 disabled:cursor-not-allowed"
               placeholder="0"
+              disabled={disabled}
             />
           </div>
         ))}

@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
     const userId = parts[0];
     const date = parts.slice(1).join('-');
 
+
     await createOrUpdateTimesheet(userId, date, entries);
 
     return NextResponse.json(

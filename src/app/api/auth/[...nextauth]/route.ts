@@ -16,15 +16,12 @@ const handler = NextAuth({
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        debugger
-        console.dir(1)
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
 
         const user = await getUserByEmail(credentials.email);
 
-        console.dir(user)
         if (!user) {
           return null;
         }
@@ -37,7 +34,6 @@ const handler = NextAuth({
           return null;
         }
 
-        console.dir(2222222222)
 
         return {
           id: user._id?.toString(),
@@ -55,9 +51,6 @@ const handler = NextAuth({
       if (account?.provider === 'google') {
         const existingUser = await getUserByEmail(user.email!);
 
-        console.dir(900000000000000);
-        console.dir(existingUser)
-
         if (!existingUser) {
           // Create new user from Google profile
           await createUser({
@@ -73,16 +66,12 @@ const handler = NextAuth({
           user.role = existingUser.role || 'user';
           user._id = existingUser._id?.toString();
 
-          console.dir(user);
         }
       }
       return true;
     },
     async jwt({ token, user }) {
 
-      console.dir(3333333333)
-      console.dir(token)
-      console.dir(user)
       if (user) {
         token.role = user.role;
         token.id = user.id;
@@ -92,9 +81,6 @@ const handler = NextAuth({
     },
     async session({ session, token }) {
 
-      console.dir(4444444444444)
-      console.dir(session)
-      console.dir(token)
       if (session.user) {
         session.user.role = token.role as string;
         session.user.id = token.id as string;

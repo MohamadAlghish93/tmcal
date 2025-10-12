@@ -34,7 +34,11 @@ export function useTimesheet(currentUser: any) {
       const timesheetMap: any = {};
       fetchedTimesheets.forEach((ts: any) => {
         const key = `${ts.userId}-${ts.date}`;
-        timesheetMap[key] = ts.entries;
+        timesheetMap[key] = {
+          entries: ts.entries,
+          status: ts.status,
+          totalHours: ts.totalHours
+        };
       });
       setTimesheets(timesheetMap);
 
@@ -51,12 +55,23 @@ export function useTimesheet(currentUser: any) {
     setCurrentWeekStart(newDate);
   };
 
+  const submitTimesheetForReview = async (userId: string, date: string) => {
+    try {
+      await api.submitTimesheetForReview(userId, date);
+
+    } catch (error) {
+      console.error('Failed to submit timesheet:', error);
+      throw error;
+
+    }
+  }
+
   const saveTimesheet = async (key: string, entries: any[]) => {
     try {
       await api.saveTimesheet(key, entries);
 
       // const key = `${userId}-${date}`;
-      setTimesheets((prev: any) => ({ ...prev, [key]: entries }));
+      setTimesheets((prev: any) => ({ ...prev, [key]: { entries } }));
     } catch (error) {
       console.error('Failed to save timesheet:', error);
       throw error;
@@ -73,6 +88,39 @@ export function useTimesheet(currentUser: any) {
     }
   };
 
+  const saveReview = async (timesheetId: string, supervisorId: string, reviewStatus: string, reviewComment: string) => {
+
+    try {
+
+      await api.saveReview(timesheetId, supervisorId, reviewStatus, reviewComment)
+
+    } catch (error) {
+      console.error('Failed to save review:', error);
+      throw error;
+
+    }
+
+  };
+
+  const fetchReviewTimesheets = async (supervisorId: string) => {
+
+    try {
+
+      let data = await api.fetchReviewTimesheets(supervisorId);
+
+      return data
+
+    } catch (error) {
+
+      console.error('Failed fetch review timesheets', error);
+      throw error;
+
+
+    }
+
+
+  }
+
   return {
     users,
     projects,
@@ -82,7 +130,10 @@ export function useTimesheet(currentUser: any) {
     navigateWeek,
     saveTimesheet,
     addProject,
-    refreshData: loadData
+    refreshData: loadData,
+    saveReview,
+    submitTimesheetForReview,
+    fetchReviewTimesheets
   };
 }
 
