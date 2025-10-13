@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timesheet Timer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="loginScreen" class="screen">
+    <div class="header">
+      <h1>⏱️ Timesheet Timer</h1>
+    </div>
+    <div class="content">
+      <div class="form-group">
+        <label>API URL</label>
+        <input type="text" id="apiUrl" placeholder="http://localhost:3000" value="http://localhost:3000">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+      </div>
+      <button id="loginBtn" class="btn btn-primary">Login</button>
+      <div id="loginError" class="error-message"></div>
+    </div>
+  </div>
+
+  <!-- Main Timer Screen -->
+  <div id="timerScreen" class="screen" style="display: none;">
+    <div class="header">
+      <div class="user-info">
+        <span id="userName"></span>
+        <button id="logoutBtn" class="btn-icon" title="Logout">🚪</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Project Selection -->
+      <div class="form-group">
+        <label>Project</label>
+        <select id="projectSelect" class="select-input">
+          <option value="">Select a project...</option>
+        </select>
+      </div>
+
+      <!-- Task Type Selection -->
+      <div class="form-group" id="taskTypeGroup" style="display: none;">
+        <label>Task Type</label>
+        <select id="taskTypeSelect" class="select-input">
+          <option value="">Select task type...</option>
+        </select>
+      </div>
+
+      <!-- Circular Timer -->
+      <div class="timer-container">
+        <svg class="timer-circle" viewBox="0 0 200 200">
+          <circle class="timer-bg" cx="100" cy="100" r="85"></circle>
+          <circle class="timer-progress" cx="100" cy="100" r="85"></circle>
+        </svg>
+        <div class="timer-content">
+          <div class="timer-display" id="timerDisplay">00:00:00</div>
+          <div class="timer-project" id="currentProject">No project selected</div>
+        </div>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="controls">
+        <button id="startBtn" class="btn btn-start">
+          <span class="btn-icon">▶️</span>
+          <span>Start</span>
+        </button>
+        <button id="pauseBtn" class="btn btn-pause" style="display: none;">
+          <span class="btn-icon">⏸️</span>
+          <span>Pause</span>
+        </button>
+        <button id="stopBtn" class="btn btn-stop" style="display: none;">
+          <span class="btn-icon">⏹️</span>
+          <span>Stop & Save</span>
+        </button>
+      </div>
+
+      <!-- Session History -->
+      <div class="session-history">
+        <h3>Today's Sessions</h3>
+        <div id="sessionList" class="session-list"></div>
+        <div class="total-time">
+          <span>Total Today:</span>
+          <span id="totalTime">0h 0m</span>
+        </div>
+      </div>
+
+      <!-- Settings Button -->
+      <button id="settingsBtn" class="btn-text">⚙️ Settings</button>
+    </div>
+  </div>
+
+  <!-- Settings Screen -->
+  <div id="settingsScreen" class="screen" style="display: none;">
+    <div class="header">
+      <button id="backBtn" class="btn-icon">←</button>
+      <h2>Settings</h2>
+    </div>
+    <div class="content">
+      <div class="form-group">
+        <label>API URL</label>
+        <input type="text" id="settingsApiUrl" placeholder="http://localhost:3000">
+      </div>
+      <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+      <button id="clearDataBtn" class="btn btn-danger">Clear All Data</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
