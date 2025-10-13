@@ -57,15 +57,15 @@ export default function LoginPage() {
             <Clock className="w-16 h-16" />
           </div>
           <h1 className="text-3xl font-bold mb-2">Timesheet Manager</h1>
-          <p className="text-blue-100">Track your time efficiently</p>
+          {/* <p className="text-blue-100">Track your time efficiently</p> */}
         </div>
 
         {/* Form */}
         <div className="p-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-            Welcome Back
-          </h2>
-
+          {/* <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center"> */}
+          {/*   Welcome Back */}
+          {/* </h2> */}
+          {/**/}
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-700">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -162,12 +162,12 @@ export default function LoginPage() {
           </button>
 
           {/* Sign Up Link */}
-          <p className="mt-6 text-center text-sm text-gray-600">
-            Don't have an account?{' '}
-            <a href="/register" className="text-blue-600 hover:text-blue-700 font-semibold">
-              Sign up
-            </a>
-          </p>
+          {/* <p className="mt-6 text-center text-sm text-gray-600"> */}
+          {/*   Don't have an account?{' '} */}
+          {/*   <a href="/register" className="text-blue-600 hover:text-blue-700 font-semibold"> */}
+          {/*     Sign up */}
+          {/*   </a> */}
+          {/* </p> */}
         </div>
       </div>
     </div>
