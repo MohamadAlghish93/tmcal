@@ -20,6 +20,7 @@ class TimesheetTimer {
     await this.loadSettings();
     await this.checkAuth();
     this.setupEventListeners();
+    this.loadTimerState();
   }
 
   async loadSettings() {
@@ -31,6 +32,29 @@ class TimesheetTimer {
 
     document.getElementById('apiUrl').value = this.apiUrl;
     document.getElementById('settingsApiUrl').value = this.apiUrl;
+  }
+
+  async loadTimerState() {
+    const data = await chrome.storage.local.get(['timerState']);
+    if (data.timerState) {
+      const state = data.timerState;
+      this.isRunning = state.isRunning;
+      this.isPaused = state.isPaused;
+      this.elapsedTime = state.elapsedTime;
+      this.startTime = state.startTime;
+      this.currentProject = state.currentProject;
+      this.currentTaskType = state.currentTaskType;
+
+      if (this.currentProject) {
+        this.selectProject(this.currentProject._id || this.currentProject.id);
+      }
+
+      if (this.isRunning) {
+        this.startBackgroundTimer();
+      } else if (this.isPaused) {
+        this.showPausedState();
+      }
+    }
   }
 
   async checkAuth() {
@@ -59,6 +83,7 @@ class TimesheetTimer {
     // Task type selection
     document.getElementById('taskTypeSelect').addEventListener('change', (e) => {
       this.currentTaskType = parseInt(e.target.value);
+      this.saveTimerState();
     });
 
     // Timer controls
@@ -77,6 +102,16 @@ class TimesheetTimer {
       document.getElementById(id).addEventListener('keypress', (e) => {
         if (e.key === 'Enter') this.login();
       });
+    });
+
+    // Listen for timer updates from background
+    chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+      if (request.action === 'timerUpdate') {
+        this.elapsedTime = request.elapsedTime;
+        this.updateTimerDisplay();
+      } else if (request.action === 'timerStopped') {
+        this.handleTimerStopped(request.session);
+      }
     });
   }
 
@@ -182,6 +217,8 @@ class TimesheetTimer {
       document.getElementById('currentProject').textContent = this.currentProject.name;
       this.elapsedTime = 0;
       this.updateTimerDisplay();
+
+      this.saveTimerState();
     }
   }
 
@@ -200,10 +237,14 @@ class TimesheetTimer {
     this.isPaused = false;
     this.startTime = Date.now() - this.elapsedTime;
 
-    this.timerInterval = setInterval(() => {
-      this.elapsedTime = Date.now() - this.startTime;
-      this.updateTimerDisplay();
-    }, 100);
+    // Start timer in background script
+    chrome.runtime.sendMessage({
+      action: 'startTimer',
+      startTime: this.startTime,
+      elapsedTime: this.elapsedTime
+    });
+
+    this.startBackgroundTimer();
 
     document.getElementById('startBtn').style.display = 'none';
     document.getElementById('pauseBtn').style.display = 'block';
@@ -214,18 +255,48 @@ class TimesheetTimer {
     this.saveTimerState();
   }
 
+  startBackgroundTimer() {
+    // Local timer for UI updates while popup is open
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+
+    this.timerInterval = setInterval(() => {
+      if (this.isRunning && !this.isPaused) {
+        this.elapsedTime = Date.now() - this.startTime;
+        this.updateTimerDisplay();
+      }
+    }, 100);
+  }
+
   pauseTimer() {
     if (this.isRunning) {
       this.isRunning = false;
       this.isPaused = true;
       clearInterval(this.timerInterval);
 
+      // Notify background script
+      chrome.runtime.sendMessage({
+        action: 'pauseTimer'
+      });
+
       document.getElementById('startBtn').style.display = 'block';
       document.getElementById('startBtn').innerHTML = '<span class="btn-icon">▶️</span><span>Resume</span>';
       document.getElementById('pauseBtn').style.display = 'none';
       document.querySelector('.timer-circle').classList.remove('running');
       document.querySelector('.timer-circle').classList.add('paused');
+
+      this.saveTimerState();
     }
+  }
+
+  showPausedState() {
+    document.getElementById('startBtn').style.display = 'block';
+    document.getElementById('startBtn').innerHTML = '<span class="btn-icon">▶️</span><span>Resume</span>';
+    document.getElementById('pauseBtn').style.display = 'none';
+    document.getElementById('stopBtn').style.display = 'block';
+    document.querySelector('.timer-circle').classList.remove('running');
+    document.querySelector('.timer-circle').classList.add('paused');
   }
 
   async stopTimer() {
@@ -247,6 +318,16 @@ class TimesheetTimer {
       date: new Date().toISOString().split('T')[0]
     };
 
+    // Notify background script to stop timer
+    chrome.runtime.sendMessage({
+      action: 'stopTimer',
+      session: session
+    });
+
+    this.handleTimerStopped(session);
+  }
+
+  async handleTimerStopped(session) {
     this.sessions.push(session);
     await chrome.storage.local.set({ sessions: this.sessions });
 
@@ -272,10 +353,14 @@ class TimesheetTimer {
 
     this.updateTimerDisplay();
     this.renderSessions();
+
+    // Clear timer state
+    await chrome.storage.local.remove(['timerState']);
   }
 
   async saveToTimesheet(session) {
     try {
+
       // Create hours array for the project
       const hours = new Array(this.currentProject.subtypes.length).fill(0);
       hours[session.taskTypeIndex] = session.duration;
@@ -287,20 +372,31 @@ class TimesheetTimer {
         hours: hours
       };
 
-      await fetch(`${this.apiUrl}/api/timesheets`, {
+
+      const key = `${this.user.id}-${session.date}`
+
+      const response = await fetch(`${this.apiUrl}/api/timesheets`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this.token}`
         },
         body: JSON.stringify({
-          userId: this.user.id,
-          date: session.date,
+          key: key,
           entries: [entry]
         })
       });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Failed to save timesheet: ${response.status} ${errorText}`);
+      }
+
+      console.log('Timesheet saved successfully');
     } catch (error) {
       console.error('Error saving to timesheet:', error);
+      // You might want to show this error to the user
+      this.showError('loginError', `Failed to save timesheet: ${error.message}`);
     }
   }
 
@@ -397,4 +493,3 @@ class TimesheetTimer {
 }
 
 new TimesheetTimer();
-
